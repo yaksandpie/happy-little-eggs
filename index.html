@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Happy little eggs</title>
+<meta name="description" content="A cozy, painted breeding explorer for Palworld 1.1.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ff6f61"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Happy Eggs"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chicle&family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#25134d);--ink:light-dark(#2d1650,#fff1cf);--card:light-dark(#fffaf0,#3a2173);--soft:light-dark(#ffe38f,#4b2d8f);--line:light-dark(#2d1650,#8f6be0);--pop:light-dark(#d81e6b,#ff77a8);--popink:light-dark(#fff,#2d1650);--teal:light-dark(#0b7f86,#5fe0d8);--mut:light-dark(#5b4380,#d3c1f5);
+--s1:light-dark(#ff6f61,#1b1150);--s2:light-dark(#ffd76a,#a03a8c);--m1:light-dark(#f2559a,#6a2f9c);--m2:light-dark(#8a3fc4,#3f2389);--w1:light-dark(#19b7bd,#1d6f9c);--t1:light-dark(#128a5b,#0f5b5a);--t2:light-dark(#3fc17a,#1d8a78);--sun:light-dark(#fff3b8,#fff6d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Chicle,"Comic Sans MS",cursive;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+header{position:relative;overflow:hidden;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 58px max(4vw,16px,env(safe-area-inset-left));background:linear-gradient(var(--s1),var(--s2) 62%)}
+header>svg{position:absolute;inset:0;width:100%;height:100%}
+header>*:not(svg){position:relative}
+h1{font-size:clamp(34px,6vw,52px);-webkit-text-stroke:7px light-dark(#ffe9a8,#2d1650);paint-order:stroke fill;color:light-dark(#2d1650,#fff1cf)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(4px,1.6vw,20px);align-items:center;max-width:820px;margin:18px auto 0}
+.eq>b{font:400 clamp(30px,7vw,64px)/1 Chicle,cursive;color:#fff;-webkit-text-stroke:6px #2d1650;paint-order:stroke fill}
+.easel{position:relative;background:none;border:0;padding:0;width:100%;display:block}
+.easel::before,.easel::after{content:"";position:absolute;bottom:-26px;width:8px;height:60%;background:#8a4b22;border:2px solid #2d1650;border-radius:4px}
+.easel::before{left:18%;transform:rotate(9deg)}.easel::after{right:18%;transform:rotate(-9deg)}
+.easel i{position:relative;z-index:1;display:block;border:clamp(5px,1.2vw,11px) solid #b4652c;border-radius:9px 6px 10px 5px;outline:3px solid #2d1650;background:#fff;overflow:hidden;font-style:normal}
+.easel span{position:relative;z-index:1;display:block;margin:6px auto 0;background:#fffaf0;color:#2d1650;border:3px solid #2d1650;border-radius:14px 10px 16px 9px;font:400 clamp(16px,3.2vw,25px)/1.1 Chicle,cursive;padding:4px 6px;text-align:center}
+.easel:nth-of-type(2){transform:rotate(-1.5deg)}.easel:hover i{border-color:#d58a45}
+.pic{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+main{max-width:1240px;margin:auto;padding:18px max(2vw,16px,env(safe-area-inset-right)) 40px max(2vw,16px,env(safe-area-inset-left));display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+h2{font-size:30px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+input[type=search],select{height:46px;border:3px solid var(--line);border-radius:16px 12px 18px 11px;background:var(--card);padding:0 12px;font-size:16px;flex:1 1 150px}
+.btn{min-height:46px;border:3px solid var(--line);border-radius:14px 18px 12px 17px;background:var(--card);padding:4px 14px;font-weight:900}
+.btn:hover{background:var(--soft)}.btn[aria-pressed=true],.btn[aria-selected=true]{background:var(--pop);color:var(--popink)}
+#gal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:104px;gap:10px;overflow-x:auto;padding:5px 5px 12px}
+.pal{position:relative;display:flex;flex-direction:column;border:3px solid var(--line);border-radius:14px 10px 15px 9px;background:var(--card);padding:0 0 4px;overflow:hidden;font-weight:700;font-size:13px;line-height:1.15;text-align:center;align-self:stretch;min-height:108px}
+.pal span{display:block;padding:5px 3px 0}
+.pal:hover{background:var(--soft)}.pal[aria-current=true]{background:var(--pop);color:var(--popink)}
+.pal.own::after{content:"♥";position:absolute;top:3px;right:4px;width:23px;height:23px;border-radius:50%;background:#d81e6b;color:#fff;border:2px solid #fff;font-size:13px;line-height:19px}
+.who{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.who p,.note{margin:4px 0 0;color:var(--mut);font-size:15px}
+.note{max-width:70ch}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+.kid{background:var(--card);border:3px solid var(--line);border-radius:20px 14px 22px 13px;padding:10px;content-visibility:auto;contain-intrinsic-size:290px 150px}
+.kid>button{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;padding:0}
+.kid .pic,.duo .pic{border:3px solid var(--line);border-radius:10px 7px 11px 6px}
+.kid h3{font-size:23px}.kid>button:hover h3{color:var(--pop)}
+.kid small{color:var(--mut);font-size:13px;font-weight:700;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:44px;display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px 9px 13px 8px;background:var(--soft);padding:2px 9px 2px 3px;font-weight:700;font-size:14px;text-align:start}
+.chips .pic{width:44px;border-radius:7px}.chips button:hover,.chips [aria-pressed=true]{background:var(--pop);color:var(--popink)}
+.chips .more{padding:2px 12px;background:none;border-style:dashed}
+.duo{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:900;text-align:center;font-size:14px;line-height:1.2}
+.duo button{background:none;border:0;padding:0;font-weight:900}.duo button:hover{color:var(--pop)}
+.duo>b{font:400 30px Chicle,cursive}
+.kid.star{background:var(--soft)}
+#more{margin-top:14px}
+footer{background:var(--soft);padding:22px max(4vw,16px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}footer h2+p+.tools+.note+h2{margin-top:18px}footer>div{max-width:1208px;margin:auto}footer a{color:var(--teal);font-weight:700}
+.file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:4px solid var(--teal)}
+@media(min-width:900px){main{grid-template-columns:330px minmax(0,1fr);gap:30px}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding-top:12px}
+#gal{grid-auto-flow:row;grid-template:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;flex:1;align-content:start;grid-auto-rows:max-content}}
+@media(max-width:420px){.top .btn{padding:4px 10px}}
+</style></head><body>
+<header><svg id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div class="top"><h1>Happy little eggs</h1><button class="btn" id="luck">Surprise me</button></div>
+<div class="eq" id="eq" aria-live="polite"></div></header>
+<main><aside aria-label="Pal gallery"><h2>Pick a Pal</h2>
+<div class="tools"><input type="search" id="q" placeholder="Search 287 Pals" aria-label="Search Pals"><select id="el" aria-label="Element"></select>
+<button class="btn" id="mark" aria-pressed="false">Mark mine</button><button class="btn" id="mine" aria-pressed="false">Only mine</button></div>
+<p class="note" id="gn" role="status"></p><div id="gal"></div></aside>
+<section id="res"><div class="who"><div><h2 id="nm"></h2><p id="meta"></p></div><button class="btn" id="own" aria-pressed="false"></button></div>
+<div class="tools" role="tablist"><button class="btn" role="tab" id="t0">What it makes</button><button class="btn" role="tab" id="t1">How to breed it</button></div>
+<div class="tools"><input type="search" id="f" placeholder="Filter by name" aria-label="Filter results by name"><select id="so" aria-label="Sort"><option value="r">Rarest first</option><option value="c">Commonest first</option><option value="n">A to Z</option></select><button class="btn" id="now" aria-pressed="false">With Pals I own</button></div>
+<p class="note" id="rn" role="status"></p><br><div id="out"></div><button class="btn" id="more" hidden>Show more</button></section></main>
+<footer><div><h2>Hang your own pictures</h2><p class="note">Name image files after Pals (orserk.png, jormuntide-ignis.jpg) and add as many as you like. They stay on this device.</p>
+<div class="tools"><label class="btn file">Add pictures<input type="file" id="pics" accept="image/*" multiple></label><button class="btn" id="unpics">Back to paintings</button></div><p class="note" id="pn" role="status"></p>
+<h2>Keep your hearts safe</h2><p class="note" id="keep">Hearts and pictures are saved on this device. Save a backup to move them to another one.</p>
+<div class="tools"><button class="btn" id="bak">Save a backup</button><label class="btn file">Restore a backup<input type="file" id="res2" accept=".json,application/json"></label></div><p class="note" id="bn" role="status"></p>
+<p class="note">Palworld 1.1 breeding data. Ranks from <a href="https://palsphere.app/breeding/combi-rank">PalSphere</a>, special pairs from <a href="https://pindrop.gg/palworld/breeding">PinDrop</a>, elements from the <a href="https://palworld.wiki.gg/wiki/Palpedia">Palworld Wiki</a>. The Terraria crossover creatures aren't included. Parents must be one male and one female. Fan-made, not affiliated with Pocketpair.</p></div></footer>
+<script>{
+/* DATA: [name, paldeck no, breeding rank (lower = rarer), elements] */
+const PALS=[
+["Panthalus","203",20,"Water"],
+["Aegidron","184",30,"Dragon/Ground"],
+["Shaolong","192",40,"Dragon/Water"],
+["Bastigor","191",50,"Ice"],
+["Dandilord","194",60,"Grass/Dark"],
+["Jetragon","202",70,"Dragon"],
+["Silvance","193",80,"Grass"],
+["Hartalis","197",90,"Neutral"],
+["Blazamut Ryu","137B",100,"Dragon/Fire"],
+["Frostallion Noct","200B",110,"Dark"],
+["Orserk","187",120,"Dragon/Electric"],
+["Bellanoir Libero","195B",130,"Dark"],
+["Eidrolon Ignis","171B",140,"Dragon/Fire"],
+["Frostallion","200",150,"Ice"],
+["Neptilius","201",160,"Water"],
+["Jormuntide Ignis","121B",170,"Dragon/Fire"],
+["Paladius","198",180,"Neutral"],
+["Necromus","199",190,"Dark"],
+["Tetroise Primo","142B",200,"Neutral"],
+["Knocklem Ignis","159B",210,"Fire"],
+["Lyleen Noct","186B",220,"Dark"],
+["Ophydia","175",230,"Grass/Water"],
+["Lyleen","186",240,"Grass"],
+["Dualith Noct","138B",250,"Dark/Ground"],
+["Knocklem","159",260,"Ground"],
+["Celesdir Noct","157B",270,"Dark"],
+["Solenne","182",280,"Dark/Neutral"],
+["Renjishi","183",290,"Fire"],
+["Eidrolon","171",300,"Dragon/Dark"],
+["Selyne","190",360,"Dark/Neutral"],
+["Whalaska Ignis","151B",370,"Fire/Ice"],
+["Moldron Cryst","105B",380,"Ice/Ground"],
+["Flaracle","174",390,"Fire"],
+["Xenolord","196",400,"Dragon/Dark"],
+["Blazamut","137",410,"Fire"],
+["Azurmane","161",420,"Electric"],
+["Starryon Primo","130B",430,"Neutral"],
+["Elgrove Cryst","81B",440,"Ice"],
+["Faleris Aqua","188B",450,"Water"],
+["Pierdon Cryst","131B",460,"Ice"],
+["Cryolinx Terra","132B",470,"Ground"],
+["Anubis","139",480,"Ground"],
+["Astegon","158",490,"Dragon/Dark"],
+["Faleris","188",500,"Fire"],
+["Dualith","138",510,"Grass/Ground"],
+["Dupin","176",520,"Fire"],
+["Roujay","177",530,"Dark"],
+["Univolt Cryst","54B",540,"Ice"],
+["Shadowbeak","189",550,"Dark"],
+["Silvegis","160",560,"Dragon"],
+["Celesdir","157",570,"Neutral"],
+["Beakon Cryst","96B",580,"Ice"],
+["Jormuntide","121",590,"Dragon/Water"],
+["Reptyro Cryst","129B",600,"Ice/Ground"],
+["Wumpo Botan","134B",610,"Grass"],
+["Bellanoir","195",620,"Dark"],
+["Warsect Terra","113B",630,"Ground"],
+["Menasting Terra","99B",640,"Ground"],
+["Sibelyx Primo","116B",650,"Neutral"],
+["Whalaska","151",710,"Ice/Water"],
+["Ghangler Ignis","97B",720,"Fire/Water"],
+["Gildane","154",730,"Ground"],
+["Suzaku Aqua","122B",740,"Water"],
+["Moldron","105",750,"Fire/Ground"],
+["Mycora","179",760,"Grass"],
+["Relaxaurus Lux","94B",770,"Dragon/Electric"],
+["Splatterina","153",780,"Dark"],
+["Tetroise","142",790,"Ground"],
+["Kitsun Noct","111B",800,"Dark"],
+["Lapure","170",810,"Neutral"],
+["Petallia Ignis","89B",820,"Fire/Grass"],
+["Wumpo","134",830,"Ice"],
+["Bushi Noct","85B",840,"Fire/Dark"],
+["Prixter Lux","141B",850,"Electric/Ground"],
+["Frostplume","114",860,"Ice"],
+["Sekhmet","140",870,"Ground"],
+["Ghangler","97",880,"Water/Dark"],
+["Loomen","180",890,"Fire/Dark"],
+["Fenglope Lux","83B",900,"Electric"],
+["Helzephyr Lux","80B",960,"Electric/Dark"],
+["Venusa","178",970,"Dark"],
+["Sootseer","135",980,"Fire/Dark"],
+["Xenogard","146",990,"Dragon"],
+["Solmora Lux","169B",1000,"Water/Electric"],
+["Majex","115",1010,"Fire/Dark"],
+["Grizzbolt","185",1020,"Electric"],
+["Braloha","110",1030,"Grass/Ground"],
+["Cryolinx","132",1040,"Ice"],
+["Ragnahawk","104",1050,"Fire"],
+["Reptyro","129",1060,"Fire/Ground"],
+["Mammorest Cryst","87B",1070,"Ice/Ground"],
+["Broncherry Aqua","108B",1080,"Grass/Water"],
+["Relaxaurus","94",1090,"Dragon/Water"],
+["Polapup Terra","72B",1100,"Ice/Ground"],
+["Pierdon","131",1110,"Ground"],
+["Menasting","99",1120,"Dark/Ground"],
+["Helzephyr","80",1130,"Dark"],
+["Omascul","150",1140,"Dark"],
+["Starryon","130",1150,"Dark"],
+["Verdash","152",1160,"Grass"],
+["Gildra","120",1170,"Dark/Ground"],
+["Wistella","181",1180,"Dark"],
+["Bulldosu","156",1190,"Ground"],
+["Suzaku","122",1200,"Fire"],
+["Quivern","124",1210,"Dragon"],
+["Azurobe Cryst","41B",1220,"Dragon/Ice"],
+["Nitemary","148",1230,"Dark"],
+["Palumba","106",1240,"Grass"],
+["Nyafia","143",1250,"Dark"],
+["Icelyn","119",1260,"Ice"],
+["Blazehowl Noct","112B",1270,"Fire/Dark"],
+["Warsect","113",1280,"Grass/Ground"],
+["Loupmoon Cryst","56B",1290,"Ice"],
+["Quivern Botan","124B",1300,"Dragon/Grass"],
+["Incineram Noct","91B",1310,"Dark"],
+["Nitemary Botan","148B",1320,"Grass"],
+["Turtacle Terra","37B",1330,"Water/Ground"],
+["Mammorest","87",1340,"Grass/Ground"],
+["Tropicaw","173",1350,"Grass"],
+["Blazehowl","112",1360,"Fire"],
+["Solmora","169",1370,"Water"],
+["Broncherry","108",1380,"Grass"],
+["Prunelia","147",1390,"Grass/Dark"],
+["Dynamoff","172",1400,"Electric"],
+["Leafan","90",1410,"Grass"],
+["Skutlass","128",1420,"Water"],
+["Vanwyrm Cryst","64B",1430,"Ice/Dark"],
+["Mossanda Lux","102B",1440,"Electric"],
+["Shroomer Noct","118B",1450,"Grass/Dark"],
+["Dogen","155",1460,"Neutral"],
+["Incineram","91",1470,"Fire/Dark"],
+["Vaelet","66",1480,"Grass"],
+["Wixen Noct","78B",1490,"Fire/Dark"],
+["Snock Terra","163B",1500,"Electric/Ground"],
+["Prixter","141",1510,"Dark/Ground"],
+["Shroomer","118",1520,"Grass"],
+["Kingpaca Cryst","21B",1530,"Ice"],
+["Bakemi","168",1540,"Dark"],
+["Digtoise","107",1550,"Ground"],
+["Bushi","85",1560,"Fire"],
+["Felbat","65",1570,"Dark"],
+["Needoll Noct","100B",1580,"Grass/Dark"],
+["Skutlass Ignis","128B",1590,"Fire/Water"],
+["Rayhound Cryst","98B",1600,"Ice"],
+["Smokie Cryst","149B",1610,"Ice/Dark"],
+["Dumud Gild","109B",1620,"Water/Ground"],
+["Gloopie Primo","48B",1630,"Water/Neutral"],
+["Elphidran Aqua","63B",1640,"Dragon/Water"],
+["Vanwyrm","64",1650,"Fire/Dark"],
+["Polapup","72",1660,"Ice/Water"],
+["Kitsun","111",1670,"Fire"],
+["Lapiron","165",1680,"Ground"],
+["Beakon","96",1690,"Electric"],
+["Carnibora","136",1700,"Grass"],
+["Maraith","117",1710,"Dark"],
+["Petallia","89",1720,"Grass"],
+["Tarantriss","71",1730,"Dark"],
+["Mimog","144",1740,"Neutral"],
+["Slowatt","167",1750,"Electric"],
+["Smokie","149",1760,"Dark"],
+["Hoodle","166",1770,"Dark"],
+["Snock","163",1780,"Electric"],
+["Elizabee","68",1790,"Grass"],
+["Katress Ignis","79B",1800,"Fire/Dark"],
+["Sibelyx","116",1810,"Ice"],
+["Xenovader","145",1820,"Dark"],
+["Azurobe","41",1830,"Dragon/Water"],
+["Surfent Terra","75B",1840,"Ground"],
+["Penking Lux","18B",1850,"Water/Electric"],
+["Croajiro Noct","9B",1860,"Water/Dark"],
+["Pyrin Noct","93B",1870,"Fire/Dark"],
+["Gorirat Terra","74B",1880,"Ground"],
+["Dinossom Lux","84B",1890,"Dragon/Electric"],
+["Valentail","162",1900,"Neutral"],
+["Dazzi Noct","92B",1910,"Electric/Dark"],
+["Rayhound","98",1920,"Electric"],
+["Reindrix","101",1930,"Ice"],
+["Caprity Noct","34B",1940,"Dark"],
+["Chillet Ignis","103B",1950,"Dragon/Fire"],
+["Fenglope","83",1960,"Neutral"],
+["Foxcicle","95",1970,"Ice"],
+["Pyrin","93",1980,"Fire"],
+["Lullu","125",1990,"Grass"],
+["Souffline","164",2000,"Grass"],
+["Lunaris","82",2010,"Neutral"],
+["Elgrove","81",2020,"Grass"],
+["Woolipop Terra","39B",2030,"Ground"],
+["Katress","79",2040,"Dark"],
+["Robinquill Terra","76B",2050,"Grass/Ground"],
+["Mossanda","102",2060,"Grass"],
+["Penking","18",2070,"Ice/Water"],
+["Wixen","78",2080,"Fire"],
+["Lovander","69",2090,"Dark"],
+["Dinossom","84",2100,"Dragon/Grass"],
+["Loupmoon","56",2110,"Dark"],
+["Grintale","70",2120,"Neutral"],
+["Munchill","86",2130,"Ice/Water"],
+["Gorirat","74",2140,"Neutral"],
+["Sweepa","36",2150,"Ice"],
+["Dazemu","123",2210,"Ground"],
+["Kingpaca","21",2220,"Neutral"],
+["Yakumo","127",2230,"Neutral"],
+["Finsider Ignis","88B",2240,"Fire/Water"],
+["Wispaw","50",2250,"Dark"],
+["Robinquill","76",2260,"Grass"],
+["Univolt","54",2270,"Electric"],
+["Elphidran","63",2280,"Dragon"],
+["Dumud","109",2290,"Water/Ground"],
+["Fuack Ignis","5B",2300,"Fire/Water"],
+["Kikit","126",2310,"Ground"],
+["Arsox","58",2320,"Fire"],
+["Chillet","103",2330,"Dragon/Ice"],
+["Tombat","52",2340,"Dark"],
+["Beegarde","67",2350,"Grass"],
+["Puffolt","62",2360,"Electric"],
+["Cawgnito","57",2370,"Dark"],
+["Celaray Lux","7B",2380,"Water/Electric"],
+["Snugloo","133",2390,"Ice"],
+["Dazzi","92",2400,"Electric"],
+["Turtacle","37",2410,"Water"],
+["Needoll","100",2420,"Grass"],
+["Gobfin Ignis","55B",2430,"Fire"],
+["Surfent","75",2440,"Water"],
+["Finsider","88",2450,"Water"],
+["Ribbuny Botan","44B",2460,"Grass"],
+["Kelpsea Ignis","43B",2470,"Fire"],
+["Muffly","59",2480,"Ice"],
+["Pengullet Lux","17B",2490,"Water/Electric"],
+["Foxparks Cryst","29B",2500,"Ice"],
+["Hangyu Cryst","38B",2510,"Ice"],
+["Amione","47",2520,"Water"],
+["Gloopie","48",2530,"Water/Dark"],
+["Killamari Primo","30B",2540,"Water/Neutral"],
+["Gobfin","55",2550,"Water"],
+["Nitewing","51",2560,"Neutral"],
+["Galeclaw","49",2570,"Neutral"],
+["Eikthyrdeer Terra","32B",2580,"Ground"],
+["Jellroy","46",2590,"Water/Dark"],
+["Croajiro","9",2600,"Water"],
+["Caprity","34",2610,"Grass"],
+["Cinnamoth","61",2620,"Grass"],
+["Herbil","10",2630,"Grass/Neutral"],
+["Leezpunk Ignis","73B",2640,"Fire"],
+["Jelliette","45",2650,"Water"],
+["Flopie","77",2660,"Grass"],
+["Leezpunk","73",2670,"Dark"],
+["Direhowl","33",2680,"Neutral"],
+["Bristla","60",2690,"Grass"],
+["Flambelle","25",2700,"Fire"],
+["Eikthyrdeer","32",2710,"Neutral"],
+["Melpaca","20",2720,"Neutral"],
+["Tocotoco","53",2730,"Neutral"],
+["Celaray","7",2740,"Water"],
+["Mau Cryst","27B",2750,"Ice"],
+["Cattiva","2",2760,"Neutral"],
+["Killamari","30",2770,"Water/Dark"],
+["Hangyu","38",2780,"Ground"],
+["Fuddler","31",2790,"Ground"],
+["Mozzarina","40",2800,"Neutral"],
+["Kelpsea","43",2810,"Water"],
+["Woolipop","39",2820,"Neutral"],
+["Tanzee Ignis","23B",2830,"Fire"],
+["Swee","35",2840,"Ice"],
+["Jolthog Cryst","15B",2850,"Ice"],
+["Ribbuny","44",2860,"Neutral"],
+["Rooby","26",2870,"Fire"],
+["Rushoar","28",2880,"Ground"],
+["Cremis","8",2890,"Neutral"],
+["Tanzee","23",2900,"Grass"],
+["Daedream","22",2910,"Dark"],
+["Nox","24",2920,"Dark"],
+["Pupperai","13",2930,"Ground"],
+["Hoocrates","19",2940,"Dark"],
+["Gumoss","12",2950,"Grass/Ground"],
+["Pengullet","17",2960,"Ice/Water"],
+["Clovee","14",2970,"Grass/Neutral"],
+["Fuack","5",2980,"Water"],
+["Foxparks","29",2990,"Fire"],
+["Depresso","16",3000,"Dark"],
+["Sparkit","42",3010,"Electric"],
+["Lifmunk","4",3020,"Grass"],
+["Jolthog","15",3030,"Electric"],
+["Mau","27",3040,"Dark"],
+["Lamball","1",3050,"Neutral"],
+["Vixy","6",3060,"Neutral"],
+["Teafant","11",3070,"Water"],
+["Chikipi","3",3080,"Neutral"]];
+/* Fixed pairs that override the ranks: [parent, parent, child] */
+const SPECIAL=[
+["Azurobe","Frostplume","Azurobe Cryst"],
+["Lapure","Cryolinx","Bastigor"],
+["Beakon","Frostplume","Beakon Cryst"],
+["Bellanoir","Bellanoir Libero","Bellanoir"],
+["Blazehowl","Felbat","Blazehowl Noct"],
+["Broncherry","Fuack","Broncherry Aqua"],
+["Bushi","Sootseer","Bushi Noct"],
+["Caprity","Tarantriss","Caprity Noct"],
+["Celaray","Univolt","Celaray Lux"],
+["Gildane","Eikthyrdeer Terra","Celesdir"],
+["Celesdir","Kitsun Noct","Celesdir Noct"],
+["Chillet","Arsox","Chillet Ignis"],
+["Croajiro","Bushi Noct","Croajiro Noct"],
+["Cryolinx","Dazemu","Cryolinx Terra"],
+["Dazzi","Omascul","Dazzi Noct"],
+["Dinossom","Rayhound","Dinossom Lux"],
+["Dualith","Sootseer","Dualith Noct"],
+["Dumud","Eikthyrdeer Terra","Dumud Gild"],
+["Eidrolon","Suzaku","Eidrolon Ignis"],
+["Eikthyrdeer","Hangyu","Eikthyrdeer Terra"],
+["Elgrove","Pierdon Cryst","Elgrove Cryst"],
+["Elphidran","Surfent","Elphidran Aqua"],
+["Ragnahawk","Frostplume","Faleris"],
+["Faleris","Jormuntide","Faleris Aqua"],
+["Fenglope","Azurmane","Fenglope Lux"],
+["Finsider","Gobfin Ignis","Finsider Ignis"],
+["Foxparks","Foxcicle","Foxparks Cryst"],
+["Frostallion","Helzephyr","Frostallion Noct"],
+["Fuack","Flambelle","Fuack Ignis"],
+["Ghangler","Sootseer","Ghangler Ignis"],
+["Gloopie","Valentail","Gloopie Primo"],
+["Gobfin","Rooby","Gobfin Ignis"],
+["Gorirat","Kikit","Gorirat Terra"],
+["Beakon","Mossanda","Grizzbolt"],
+["Hangyu","Swee","Hangyu Cryst"],
+["Helzephyr","Beakon","Helzephyr Lux"],
+["Incineram","Maraith","Incineram Noct"],
+["Jolthog","Pengullet","Jolthog Cryst"],
+["Jormuntide","Blazehowl","Jormuntide Ignis"],
+["Killamari","Ribbuny","Killamari Primo"],
+["Kingpaca","Reindrix","Kingpaca Cryst"],
+["Kitsun","Nyafia","Kitsun Noct"],
+["Knocklem","Ragnahawk","Knocklem Ignis"],
+["Leezpunk","Flambelle","Leezpunk Ignis"],
+["Loupmoon","Sweepa","Loupmoon Cryst"],
+["Petallia","Lullu","Lyleen"],
+["Lyleen","Menasting","Lyleen Noct"],
+["Mammorest","Wumpo","Mammorest Cryst"],
+["Mau","Pengullet","Mau Cryst"],
+["Menasting","Knocklem","Menasting Terra"],
+["Moldron","Reptyro Cryst","Moldron Cryst"],
+["Mossanda","Grizzbolt","Mossanda Lux"],
+["Needoll","Prunelia","Needoll Noct"],
+["Nitemary","Petallia","Nitemary Botan"],
+["Quivern","Azurmane","Orserk"],
+["Pengullet","Sparkit","Pengullet Lux"],
+["Penking","Rayhound","Penking Lux"],
+["Petallia","Bushi","Petallia Ignis"],
+["Pierdon","Wumpo","Pierdon Cryst"],
+["Polapup","Surfent Terra","Polapup Terra"],
+["Prixter","Helzephyr Lux","Prixter Lux"],
+["Pyrin","Katress","Pyrin Noct"],
+["Quivern","Lullu","Quivern Botan"],
+["Rayhound","Foxcicle","Rayhound Cryst"],
+["Relaxaurus","Sparkit","Relaxaurus Lux"],
+["Reptyro","Foxcicle","Reptyro Cryst"],
+["Ribbuny","Bristla","Ribbuny Botan"],
+["Robinquill","Fuddler","Robinquill Terra"],
+["Wistella","Splatterina","Selyne"],
+["Maraith","Silvegis","Shadowbeak"],
+["Ophydia","Eidrolon","Shaolong"],
+["Sibelyx","Lapure","Sibelyx Primo"],
+["Skutlass","Gobfin Ignis","Skutlass Ignis"],
+["Smokie","Munchill","Smokie Cryst"],
+["Snock","Turtacle Terra","Snock Terra"],
+["Solmora","Slowatt","Solmora Lux"],
+["Starryon","Celesdir","Starryon Primo"],
+["Surfent","Dumud","Surfent Terra"],
+["Suzaku","Jormuntide","Suzaku Aqua"],
+["Tanzee","Flambelle","Tanzee Ignis"],
+["Tetroise","Celesdir","Tetroise Primo"],
+["Turtacle","Digtoise","Turtacle Terra"],
+["Univolt","Frostplume","Univolt Cryst"],
+["Vanwyrm","Foxcicle","Vanwyrm Cryst"],
+["Warsect","Digtoise","Warsect Terra"],
+["Whalaska","Chillet Ignis","Whalaska Ignis"],
+["Woolipop","Kikit","Woolipop Terra"]];
+/* Never the child of a mixed pair */
+const ONLY=["Bellanoir Libero","Blazamut Ryu","Dandilord","Frostallion","Hartalis","Jetragon","Mimog","Necromus","Neptilius","Paladius","Panthalus","Silvance","Xenogard","Xenolord","Xenovader"];
+const $=i=>document.getElementById(i),P=PALS.map(([n,no,r,e])=>({n,no,r,e:e.split('/'),id:n.toLowerCase().replace(/ /g,'-')})),by={},ids={};
+P.forEach(p=>{by[p.n]=p;ids[p.id]=p});
+const key=(a,b)=>a<b?a+'+'+b:b+'+'+a,SP=new Map(SPECIAL.map(s=>[key(s[0],s[1]),s[2]]));
+const pool=P.filter(p=>!new Set([...ONLY,...SPECIAL.map(s=>s[2]),'Katress Ignis','Wixen Noct']).has(p.n)),memo={};
+/* average the ranks, take the closest eligible Pal; an exact tie goes to the higher rank */
+const near=t=>memo[t]??=pool.reduce((b,p)=>Math.abs(p.r-t)<=Math.abs(b.r-t)?p:b);
+const kids=(a,b)=>{if(a===b)return[a.n=='Panthalus'?by.Aegidron:a];const k=key(a.n,b.n);
+ if(k=='Katress+Wixen')return[by['Katress Ignis'],by['Wixen Noct']];
+ return[SP.has(k)?by[SP.get(k)]:near(Math.floor((a.r+b.r+1)/2))]};
+const isSp=(a,b)=>a!==b&&(SP.has(key(a.n,b.n))||key(a.n,b.n)=='Katress+Wixen');
+
+/* PAINTINGS: each element is a landscape, each Pal a different seed */
+const C={Fire:['#ff5a3c','#ffc145','#c2185b','#7a1246'],Water:['#ffd98a','#35c6d6','#1287b8','#0b4f8a'],Grass:['#8fe3f0','#fff2a1','#35b56a','#127a4e'],Electric:['#6c3bd1','#ff9ad0','#ffd42e','#e88a00'],Ice:['#ffa8cf','#d7f3ff','#69b7ee','#3d6fd0'],Ground:['#ffcf6b','#ff9e5e','#d2632d','#8d3a1d'],Dark:['#241463','#8b37b8','#4b2391','#170b40'],Dragon:['#ff5fa8','#8f5bf0','#2ab8a8','#5626a3'],Neutral:['#7fd0f5','#ffe3c2','#f59b5c','#5aa65b']};
+const mine={},pic={};
+try{Object.assign(mine,JSON.parse(localStorage.hle_mine||'{}'));Object.assign(pic,JSON.parse(localStorage.hle_pics||'{}'))}catch{}
+const save=(k,v)=>{try{localStorage[k]=JSON.stringify(v);return 1}catch{return 0}};
+const art=p=>{if(p.a)return p.a;let s=[...p.n].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+ const R=(a=1,b)=>{s=Math.imul(s^s>>>15,s|1);s^=s+Math.imul(s^s>>>7,s|61);const x=((s^s>>>14)>>>0)/4294967296;return b===undefined?x*a:a+x*(b-a)},N=x=>x.toFixed(1);
+ const[e,e2=e]=p.e,[sk,gl,md]=C[e],[,,g1,g2]=C[e2],id='g'+p.no,sx=R(22,98),sy=R(16,34),h=R(-6,6);let o='';
+ const tree=(x,y,k,c)=>`<path d="M${N(x)} ${N(y)}v${N(-9*k)}" stroke="#5b2c14" stroke-width="${N(2.4*k)}"/><circle cx="${N(x)}" cy="${N(y-13*k)}" r="${N(7*k)}" fill="${c}"/><circle cx="${N(x-2*k)}" cy="${N(y-15*k)}" r="${N(3.4*k)}" fill="#fff" opacity=".28"/>`;
+ const pine=(x,y,k,c)=>`<path d="M${N(x)} ${N(y-22*k)}l${N(5*k)} ${N(8*k)}h${N(-2*k)}l${N(5*k)} ${N(8*k)}h${N(-2*k)}l${N(4*k)} ${N(7*k)}h${N(-20*k)}l${N(4*k)} ${N(-7*k)}h${N(-2*k)}l${N(5*k)} ${N(-8*k)}h${N(-2*k)}z" fill="${c}"/>`;
+ const star=(x,y,r)=>`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="#fff6c9"/>`;
+ const cloud=(x,y,k,c,op=.85)=>`<path d="M${N(x)} ${N(y)}q${N(3*k)} ${N(-9*k)} ${N(11*k)} ${N(-5*k)}q${N(7*k)} ${N(-8*k)} ${N(13*k)} 0q${N(8*k)} ${N(-1*k)} ${N(7*k)} ${N(5*k)}z" fill="${c}" opacity="${op}"/>`;
+ const peak=(x,w,y,c,cap)=>`<path d="M${N(x-w)} 72L${N(x)} ${N(y)}L${N(x+w)} 72z" fill="${c}"/><path d="M${N(x)} ${N(y)}L${N(x+w)} 72H${N(x+w*.2)}z" fill="#1d0a3a" opacity=".18"/>`+(cap?`<path d="M${N(x)} ${N(y)}l${N(w*.3)} ${N((72-y)*.3)}l${N(-w*.14)} -3l${N(-w*.15)} 5l${N(-w*.14)} -5l${N(-w*.17)} 3z" fill="${cap}"/>`:'');
+ for(let i=0;i<4;i++)o+=`<path d="M${N(R(-20,60))} ${N(R(4,46))}q20 ${N(R(-6,6))} ${N(R(38,64))} ${N(R(-3,3))}" stroke="${gl}" stroke-width="${N(R(3,7))}" opacity=".4" stroke-linecap="round" fill="none"/>`;
+ if(e=='Dark'){o+=`<circle cx="${N(sx)}" cy="${N(sy)}" r="${N(R(8,12))}" fill="#fff0b0"/><circle cx="${N(sx+R(3,6))}" cy="${N(sy-3)}" r="8" fill="${sk}"/>`;for(let i=0;i<9;i++)o+=star(R(120),R(42),R(.6,1.6))}
+ else o+=`<circle cx="${N(sx)}" cy="${N(sy)}" r="${N(R(9,14))}" fill="${e=='Ice'?'#fff':'#fff3a8'}"/><circle cx="${N(sx)}" cy="${N(sy)}" r="18" fill="#fff" opacity=".18"/>`;
+ const mx=R(34,86);
+ if(e=='Fire')o+=peak(mx,R(30,42),R(24,32),md)+`<path d="M${N(mx-7)} 35q7 -9 14 0q-2 16 3 24q-9 4 -10 -8q-5 8 -7 -16z" fill="#ffd23f"/>`+cloud(mx-14,24,R(.8,1.1),'#5c1a4a',.7);
+ else if(e=='Ice')o+=peak(mx-28,30,R(30,40),'#8cc9f5','#fff')+peak(mx+16,36,R(20,30),md,'#fff');
+ else if(e=='Ground')o+=`<path d="M${N(mx-26)} 72l5 -${N(R(24,36))}h${N(R(24,34))}l7 40z" fill="${md}"/><path d="M${N(mx-20)} 52h32M${N(mx-22)} 60h37" stroke="#ffb067" stroke-width="3"/>`+peak(mx>60?20:100,20,46,'#e98345');
+ else if(e=='Dragon')o+=[0,1,2].map(i=>`<path d="M${N(mx-24+i*18)} 72v${N(-R(22,38))}l6 -11l6 11v40z" fill="${i==1?md:'#7a3fd6'}"/>`).join('')+cloud(R(10,60),R(24,34),1,'#ffd1ec');
+ else if(e=='Electric')o+=cloud(mx-20,30,R(1.3,1.6),'#3a1d8f',1)+`<path d="M${N(mx+2)} 28l-8 15h7l-5 16l15 -20h-8l6 -11z" fill="#ffe94a" stroke="#fff" stroke-width=".8"/>`;
+ else if(e=='Dark')o+=peak(mx-20,30,R(38,48),md)+peak(mx+22,34,R(34,46),'#36197a');
+ else if(e=='Water')o+=cloud(R(6,70),R(18,30),1,'#fff')+`<path d="M0 50h120v40H0z" fill="${md}"/><path d="M${N(mx-16)} 57h30l-6 8h-18z" fill="#d63a5e"/><path d="M${N(mx)} 55V31l15 22z" fill="#fff"/><path d="M${N(mx-2)} 55V36l-10 17z" fill="#ffd23f"/>`;
+ else o+=cloud(R(4,70),R(16,28),R(.8,1.2),'#fff')+`<ellipse cx="${N(R(10,40))}" cy="78" rx="52" ry="${N(R(22,30))}" fill="${e=='Grass'?'#7fd36b':'#9bd06a'}"/><ellipse cx="${N(R(80,110))}" cy="80" rx="50" ry="${N(R(18,28))}" fill="${e=='Grass'?md:'#6cbf72'}"/>`;
+ o+=`<path d="M0 ${N(66+h)}q30 ${N(R(-9,9))} 60 0t60 ${N(R(-5,3))}V90H0z" fill="${g1}"/><path d="M0 ${N(76+h/2)}q34 ${N(R(-9,3))} 66 1t54 ${N(R(-4,3))}V90H0z" fill="${g2}"/>`;
+ const n=2+R(3)|0;for(let i=0;i<n;i++){const x=i%2?R(88,112):R(8,32),y=R(72,83),k=R(.8,1.25);
+  o+=e2=='Ice'?pine(x,y,k,'#eaf8ff'):e2=='Grass'?tree(x,y,k,['#0f8a50','#ff7a59','#8bd450'][R(3)|0]):e2=='Fire'?tree(x,y,k,['#ff7a1a','#ffc02e'][R(2)|0]):e2=='Ground'?`<path d="M${N(x)} ${N(y)}v-17M${N(x)} ${N(y-6)}h-5v-5M${N(x)} ${N(y-8)}h5v-5" stroke="#2f9e62" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:e2=='Water'?`<path d="M${N(x-9)} ${N(y)}q5 -5 9 0t9 0" stroke="#d9fbff" stroke-width="2" fill="none"/>`:e2=='Electric'?`<path d="M${N(x)} ${N(y)}v-12" stroke="#7a3c00" stroke-width="2"/><circle cx="${N(x)}" cy="${N(y-14)}" r="4" fill="#fffbd0" stroke="#ff5fa8" stroke-width="2"/>`:e2=='Dark'?`<path d="M${N(x)} ${N(y)}v-11q-6 -2 -7 -8M${N(x)} ${N(y-10)}q5 -3 5 -10" stroke="#c98bff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:e2=='Dragon'?`<path d="M${N(x)} ${N(y)}q-9 -10 0 -13t2 -6" stroke="#ffd23f" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:tree(x,y,k,'#ff8fab')}
+ if(e2=='Neutral')o+=`<path d="M${N(mx-9)} 78v-11h18v11z" fill="#c4452f"/><path d="M${N(mx-13)} 68l13 -10l13 10z" fill="#5b2c14"/><path d="M${N(mx-2)} 78v-7h5v7z" fill="#ffd23f"/>`;
+ return p.a=`<svg class="pic" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${sk}"/><stop offset=".8" stop-color="${gl}"/></linearGradient></defs><path d="M0 0h120v90H0z" fill="url(#${id})"/>${o}</svg>`};
+/* a hidden <defs> copy is lost when a tile unmounts, so each painting becomes a self-contained image */
+const src={},img=p=>`<img class="pic" alt="" loading="lazy" src="${src[p.n]||=(/^data:image\/jpeg;base64,[\w+/=]+$/.test(pic[p.id]||'')?pic[p.id]:'data:image/svg+xml,'+encodeURIComponent(art(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')))}">`;
+
+/* STATE */
+const S={a:'orserk',b:'azurmane',tab:0,q:'',el:'',mark:0,mine:0,f:'',so:'r',now:0,lim:60,open:{}};
+const A=()=>ids[S.a],own=p=>!!mine[p.id];
+const sorter=(x,y)=>S.so=='n'?x.n.localeCompare(y.n):S.so=='c'?y.r-x.r:x.r-y.r;
+const has=(p,q)=>p.n.toLowerCase().includes(q.trim().toLowerCase());
+const count=(n,w)=>n+' '+w+(n==1?'':'s');
+const press=(i,v)=>$(i).setAttribute('aria-pressed',!!v);
+const drawEq=()=>{const a=A(),b=ids[S.b],k=b?kids(a,b):[],e=(p,act)=>`<button class="easel" data-${act}="${p.id}" aria-label="${p.n}${act=='go'?', open':''}"><i>${img(p)}</i><span>${p.n}</span></button>`;
+ $('eq').innerHTML=e(a,'go')+'<b>+</b>'+(b?e(b,'go'):'')+'<b>=</b>'+e(k[0],'go').replace(/<span>.*?<\/span>/,`<span>${k.map(x=>x.n).join(' or ')}</span>`)};
+const drawGal=()=>{const l=P.filter(p=>has(p,S.q)&&(!S.el||p.e.includes(S.el))&&(!S.mine||own(p))).sort((x,y)=>parseInt(x.no)-parseInt(y.no)||x.no.length-y.no.length);
+ $('gal').innerHTML=l.map(p=>`<button class="pal${own(p)?' own':''}" data-pal="${p.id}" aria-current="${p.id==S.a}" aria-label="${p.n}${own(p)?', yours':''}">${img(p)}<span>${p.n}</span></button>`).join('');
+ $('gn').textContent=S.mark?'Tap every Pal you own. Tap Mark mine again when you\'re done.':l.length?count(l.length,'Pal')+(Object.keys(mine).length?', '+Object.keys(mine).length+' yours':''):S.mine&&!Object.keys(mine).length?'No hearts yet. Use Mark mine to add your Pals.':'No Pals match that.'};
+const chip=p=>`<button data-with="${p.id}" aria-pressed="${p.id==S.b}">${img(p)}${p.n}${own(p)?' ♥':''}</button>`;
+const drawRes=()=>{const a=A();$('nm').textContent=a.n;$('meta').textContent=`Paldeck ${a.no} · ${a.e.join(' and ')} · Breeding rank ${a.r}`;
+ $('own').textContent=own(a)?'♥ Yours':'I have this one';press('own',own(a));
+ [0,1].forEach(i=>$('t'+i).setAttribute('aria-selected',S.tab==i));press('now',S.now);
+ let h='',n=0,note='';
+ if(!S.tab){const m=new Map;for(const b of P)if(!S.now||own(b))for(const c of kids(a,b))(m.get(c)||m.set(c,[]).get(c)).push(b);
+  let l=[...m].map(([c,bs])=>[c,has(c,S.f)?bs:bs.filter(b=>has(b,S.f))]).filter(x=>x[1].length).sort((x,y)=>sorter(x[0],y[0]));n=l.length;
+  note=n?`${a.n} can hatch ${count(n,'different Pal')}${S.now?' with partners you own':''}. Tap a partner to put it on the easel, or a result to explore it.`:S.now&&!Object.keys(mine).length?'Heart the Pals you own first, then this shows what you can breed right now.':'Nothing matches that.';
+  h=l.slice(0,S.lim).map(([c,bs])=>{bs.sort((x,y)=>own(y)-own(x)||y.r-x.r);const o=S.open[c.id],v=o?bs:bs.slice(0,3),sp=bs.some(b=>isSp(a,b));
+   return`<div class="kid${sp?' star':''}"><button data-go="${c.id}">${img(c)}<span><h3>${c.n}</h3><small>${sp&&bs.length==1?'Special pair':count(bs.length,'partner')}${own(c)?' · yours':''}</small></span></button><div class="chips">${v.map(chip).join('')}${bs.length>3?`<button class="more" data-open="${c.id}">${o?'Show fewer':'+'+(bs.length-3)+' more'}</button>`:''}</div></div>`}).join('')}
+ else{const l=[];P.forEach((x,i)=>{for(let j=i;j<P.length;j++){const y=P[j];if(kids(x,y).includes(a)&&(has(x,S.f)||has(y,S.f))&&(!S.now||own(x)&&own(y)))l.push([x,y])}});
+  l.sort((x,y)=>isSp(...y)-isSp(...x)||(own(y[0])+own(y[1]))-(own(x[0])+own(x[1]))||(S.so=='n'?x[0].n.localeCompare(y[0].n):(S.so=='c'?-1:1)*(Math.min(x[0].r,x[1].r)-Math.min(y[0].r,y[1].r))));n=l.length;
+  const mixed=l.some(x=>!x.includes(a));
+  note=n?`${count(n,'parent pair')} ${n==1?'makes':'make'} ${a.n}${mixed||S.f||S.now?'':', and each needs one already, so catch or hatch your first'}.`:S.now&&!Object.keys(mine).length?'Heart the Pals you own first, then this shows the pairs you can use.':S.f||S.now?'No pairs match that.':a.n+' can\'t be bred. You have to catch it.';
+  const g=p=>`<button data-go="${p.id}">${img(p)}${p.n}${own(p)?' ♥':''}</button>`;
+  h=l.slice(0,S.lim).map(x=>{const sp=isSp(...x),kw=key(x[0].n,x[1].n)=='Katress+Wixen';return`<div class="kid${sp?' star':''}"><div class="duo">${g(x[0])}<b>+</b>${g(x[1])}</div>${sp?`<small>Special pair${kw?(a.n=='Wixen Noct'?': female Wixen, male Katress':': female Katress, male Wixen'):''}</small>`:''}</div>`}).join('')}
+ $('rn').textContent=note;$('out').innerHTML=h;$('more').hidden=n<=S.lim};
+const all=()=>{drawEq();drawGal();drawRes()};
+const pick=(id,scroll)=>{if(!ids[id])return;S.a=id;S.b=S.b==id||!ids[S.b]?(P.find(p=>p.id!=id&&SP.has(key(p.n,ids[id].n)))||P[100]).id:S.b;
+ const sp=P.find(p=>p.id!=id&&SP.has(key(p.n,ids[id].n)));if(sp)S.b=sp.id;S.lim=60;S.open={};S.f=$('f').value='';
+ const g=$('gal'),t=g.scrollTop,l=g.scrollLeft;all();g.scrollTop=t;g.scrollLeft=l;if(location.hash!='#'+id)try{history.pushState(null,'','#'+id)}catch{location.hash=id}
+ if(scroll)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const heart=id=>{mine[id]?delete mine[id]:mine[id]=1;save('hle_mine',mine)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pal],[data-go],[data-with],[data-open]');if(!t)return;const d=t.dataset;
+ if(d.pal){if(S.mark){heart(d.pal);const y=own(ids[d.pal]);t.classList.toggle('own',y);t.setAttribute('aria-label',ids[d.pal].n+(y?', yours':''));drawRes()}else pick(d.pal)}
+ else if(d.go)pick(d.go,1);else if(d.with){S.b=d.with;drawEq();document.querySelectorAll('[data-with]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.with==S.b));scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else{S.open[d.open]=!S.open[d.open];drawRes()}});
+$('el').innerHTML='<option value="">All elements</option>'+Object.keys(C).map(x=>`<option>${x}</option>`).join('');
+$('q').oninput=e=>{S.q=e.target.value;drawGal()};$('el').onchange=e=>{S.el=e.target.value;drawGal()};
+$('mark').onclick=()=>{S.mark^=1;press('mark',S.mark);drawGal()};$('mine').onclick=()=>{S.mine^=1;press('mine',S.mine);drawGal()};
+$('own').onclick=()=>{heart(S.a);drawGal();drawRes()};
+[0,1].forEach(i=>$('t'+i).onclick=()=>{S.tab=i;S.lim=60;drawRes()});
+$('f').oninput=e=>{S.f=e.target.value;S.lim=60;drawRes()};$('so').onchange=e=>{S.so=e.target.value;drawRes()};$('now').onclick=()=>{S.now^=1;drawRes()};
+$('more').onclick=()=>{S.lim+=60;drawRes()};
+$('luck').onclick=()=>pick(P[Math.random()*P.length|0].id,1);
+$('pics').onchange=async e=>{let ok=0,no=[];for(const f of e.target.files){const id=f.name.replace(/\.\w+$/,'').toLowerCase().trim().replace(/[\s_]+/g,'-');if(!ids[id]){no.push(f.name);continue}
+  try{const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=200;c.height=150;const x=c.getContext('2d');x.fillStyle='#ffe38f';x.fillRect(0,0,200,150);const k=Math.min(200/b.width,150/b.height);x.drawImage(b,(200-b.width*k)/2,(150-b.height*k)/2,b.width*k,b.height*k);pic[id]=c.toDataURL('image/jpeg',.8);delete src[ids[id].n];ok++}catch{no.push(f.name)}}
+ const kept=save('hle_pics',pic);e.target.value='';all();$('pn').textContent=`Hung ${count(ok,'picture')}.`+(no.length?` Couldn't match: ${no.slice(0,5).join(', ')}${no.length>5?' and '+(no.length-5)+' more':''}.`:'')+(kept?'':' This browser is out of room, so they\'ll last only until you close the page.')};
+$('unpics').onclick=()=>{for(const k in pic){delete pic[k];delete src[ids[k]?.n]}save('hle_pics',pic);all();$('pn').textContent='The paintings are back up.'};
+/* the big landscape */
+{const pine=(x,y,k,c)=>`<path transform="translate(${x} ${y})scale(${k})" d="M0-130l28 44h-12l28 40h-14l26 46h-112l26-46h-14l28-40h-12z" fill="${c}"/>`;
+$('scene').innerHTML=`<circle cx="930" cy="95" r="120" fill="var(--sun)" opacity=".25"/><circle cx="930" cy="95" r="66" fill="var(--sun)"/><g fill="none" stroke="var(--sun)" stroke-linecap="round" opacity=".35"><path d="M-20 60q160-40 330 6" stroke-width="22"/><path d="M430 40q140 34 300-6" stroke-width="16"/><path d="M60 130q120-20 240 8" stroke-width="12"/></g>
+<path d="M-40 330L170 110L290 220L430 90L640 330z" fill="var(--m1)"/><path d="M430 90l210 240h-150z M170 110l120 110 60 110h-120z" fill="var(--m2)" opacity=".45"/><path d="M430 90l44 50-20-6-22 24-20-22-26 8zM170 110l38 36-18-2-22 20-16-18-24 4z" fill="#fff"/>
+<path d="M560 330L800 150L930 250L1040 170L1260 330z" fill="var(--m2)"/><path d="M800 150l40 32-20 0-20 18-16-18-26 2z" fill="#fff"/>
+<path d="M-10 300q300-26 620 0t620-6v140H-10z" fill="var(--w1)"/><g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"><path d="M330 326h90M480 344h150M720 322h110M860 346h70M250 352h60"/></g>
+<path d="M-10 330q140-50 300 20t330 14 300-14 300-26v110H-10z" fill="var(--t2)"/>${[[40,370,1],[110,384,.72],[175,376,.9],[1015,376,.85],[1085,384,1.05],[1165,372,1.2]].map((t,i)=>pine(...t,i%2?'var(--t2)':'var(--t1)')).join('')}
+<path d="M-10 384q180-30 400 4t420-4 400-4v50H-10z" fill="var(--bg)"/>`}
+const route=()=>{const id=location.hash.slice(1)||'orserk';if(ids[id]&&id!=S.a)pick(id)};addEventListener('hashchange',route);addEventListener('popstate',route);
+const start=d=>{for(const k in d||{})if(k in S&&typeof d[k]==typeof S[k])S[k]=d[k];if(!ids[S.a])S.a='orserk';$('q').value=S.q;$('el').value=S.el;$('f').value=S.f;$('so').value=S.so;press('mark',S.mark);press('mine',S.mine);const id=location.hash.slice(1);if(ids[id]&&id!=S.a)pick(id);else all()};
+start();
+/* backups */
+$('bak').onclick=async()=>{const f=new File([JSON.stringify({app:'happy-little-eggs',mine:Object.keys(mine),pics:pic})],'happy-little-eggs-backup.json',{type:'application/json'});
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}$('bn').textContent='Backup made, with '+count(Object.keys(mine).length,'heart')+' and '+count(Object.keys(pic).length,'picture')+'.'}catch(e){if(e.name!='AbortError')$('bn').textContent='That backup didn\'t save. Try again.'}};
+$('res2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!='happy-little-eggs'||!Array.isArray(d.mine))throw 0;
+ const hs=d.mine.filter(x=>Object.hasOwn(ids,x));hs.forEach(x=>mine[x]=1);for(const[k,v]of Object.entries(d.pics||{}))if(Object.hasOwn(ids,k)&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(v)){pic[k]=v;delete src[ids[k].n]}
+ const kept=save('hle_mine',mine)&save('hle_pics',pic);all();$('bn').textContent='Added '+count(hs.length,'heart')+' from your backup.'+(kept?'':' This device is out of room, so some won\'t last.')}catch{$('bn').textContent='That file isn\'t a Happy little eggs backup.'}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ask the browser not to clear this under storage pressure */
+navigator.storage?.persist?.().catch(()=>{});
+}</script></body></html>
