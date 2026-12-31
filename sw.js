@@ -10,7 +10,7 @@ const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon-180.png", ".
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL.map((path) => new Request(path, { cache: "reload" })))));
   self.skipWaiting();
 });
 
@@ -37,10 +37,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Page loads: newest version when online, saved copy when not.
+  // Page loads: newest version when online, saved copy when not. GitHub Pages sends
+  // max-age=600, so "no-cache" makes the browser check with the server every time.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then(async (response) => {
           if (response.ok) { keep("./index.html", response); return response; }
           return (await own("./index.html")) || response;
