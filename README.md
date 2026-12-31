@@ -1,7 +1,10 @@
 # Happy little eggs
 
-A cozy, painted breeding explorer for Palworld 1.1. Pick a Pal, see what it makes
-with every partner, or flip it around and see every pair that makes it.
+A cozy, painted breeding explorer for Palworld 1.1.
+
+Three easels, one list. Tap an easel to make it glow, and the list below shows the options for
+it: partners and what they'd hatch for a parent easel, or every pair that works for the egg
+easel. Choosing for one parent never changes the other.
 
 - One plain HTML file. No build, no dependencies.
 - Installs to a home screen and works offline.
