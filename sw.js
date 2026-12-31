@@ -2,6 +2,10 @@
 const CACHE_VERSION = "dev";
 const PREFIX = "happy-little-eggs-";
 const CACHE_NAME = PREFIX + CACHE_VERSION;
+/* Pal icons get a cache of their own that outlives deploys, so an update never re-downloads them.
+   Same name as ICONS in index.html. */
+const ICON_CACHE = PREFIX + "icons-v1";
+const ICON_HOST = "palworld.wiki.gg";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
@@ -15,7 +19,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE_NAME && k !== ICON_CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -46,7 +50,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Icons, manifest and web fonts: saved copy first, refreshed in the background.
+  // Pal icons: once saved, never fetched again. The reply is opaque (no CORS), so a bad
+  // one can't be spotted here. The page deletes any copy that fails to draw.
+  if (url.hostname === ICON_HOST && url.pathname.endsWith("_icon.png")) {
+    event.respondWith(
+      caches.open(ICON_CACHE).then(async (cache) => {
+        const cached = await cache.match(request, { ignoreVary: true });
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok || response.type === "opaque") {
+          await cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      })
+    );
+    return;
+  }
+
+  // App icons, manifest and web fonts: saved copy first, refreshed in the background.
   if (url.origin === self.location.origin || FONT_HOSTS.includes(url.hostname)) {
     event.respondWith(
       own(request).then((cached) => {

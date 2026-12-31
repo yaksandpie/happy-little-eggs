@@ -5,6 +5,8 @@ with every partner, or flip it around and see every pair that makes it.
 
 - One plain HTML file. No build, no dependencies.
 - Installs to a home screen and works offline.
+- Pal icons load from the Palworld Wiki on top of the paintings, and are saved on your
+  device after the first look. No game art is stored in this repo.
 - Hearts and pictures live on your device. Use **Save a backup** to move them.
 
 ## Changing things
@@ -22,5 +24,6 @@ exact tie goes to the higher rank. Pushing to `main` deploys to GitHub Pages.
 
 Ranks from [PalSphere](https://palsphere.app/breeding/combi-rank), special pairs from
 [PinDrop](https://pindrop.gg/palworld/breeding), elements from the
-[Palworld Wiki](https://palworld.wiki.gg/wiki/Palpedia). Fan-made, not affiliated with
+[Palworld Wiki](https://palworld.wiki.gg/wiki/Palpedia). Pal icons
+belong to Pocketpair. Fan-made, not affiliated with
 Pocketpair.

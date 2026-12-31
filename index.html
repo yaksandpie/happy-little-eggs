@@ -28,7 +28,10 @@ h1{font-size:clamp(34px,6vw,52px);-webkit-text-stroke:7px light-dark(#ffe9a8,#2d
 .easel i{position:relative;z-index:1;display:block;border:clamp(5px,1.2vw,11px) solid #b4652c;border-radius:9px 6px 10px 5px;outline:3px solid #2d1650;background:#fff;overflow:hidden;font-style:normal}
 .easel span{position:relative;z-index:1;display:block;margin:6px auto 0;background:#fffaf0;color:#2d1650;border:3px solid #2d1650;border-radius:14px 10px 16px 9px;font:400 clamp(16px,3.2vw,25px)/1.1 Chicle,cursive;padding:4px 6px;text-align:center}
 .easel:nth-of-type(2){transform:rotate(-1.5deg)}.easel:hover i{border-color:#d58a45}
-.pic{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pic{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:4/3}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .face{inset:6% 0 auto;height:94%;object-fit:contain;opacity:0;filter:drop-shadow(0 2px 0 #2d165066)}.pic .face.ok{opacity:1}
+.quiet{background:none;border:0;padding:12px 0;min-height:44px;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}.quiet:disabled{text-decoration:none;cursor:default}
 main{max-width:1240px;margin:auto;padding:18px max(2vw,16px,env(safe-area-inset-right)) 40px max(2vw,16px,env(safe-area-inset-left));display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 h2{font-size:30px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -77,10 +80,10 @@ aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padd
 <div class="tools"><input type="search" id="f" placeholder="Filter by name" aria-label="Filter results by name"><select id="so" aria-label="Sort"><option value="r">Rarest first</option><option value="c">Commonest first</option><option value="n">A to Z</option></select><button class="btn" id="now" aria-pressed="false">With Pals I own</button></div>
 <p class="note" id="rn" role="status"></p><br><div id="out"></div><button class="btn" id="more" hidden>Show more</button></section></main>
 <footer><div><h2>Hang your own pictures</h2><p class="note">Name image files after Pals (orserk.png, jormuntide-ignis.jpg) and add as many as you like. They stay on this device.</p>
-<div class="tools"><label class="btn file">Add pictures<input type="file" id="pics" accept="image/*" multiple></label><button class="btn" id="unpics">Back to paintings</button></div><p class="note" id="pn" role="status"></p>
+<div class="tools"><label class="btn file">Add pictures<input type="file" id="pics" accept="image/*" multiple></label><button class="btn" id="unpics">Remove my pictures</button><button class="btn" id="plain" aria-pressed="false">Paintings only</button></div><p class="note" id="pn" role="status"></p>
 <h2>Keep your hearts safe</h2><p class="note" id="keep">Hearts and pictures are saved on this device. Save a backup to move them to another one.</p>
 <div class="tools"><button class="btn" id="bak">Save a backup</button><label class="btn file">Restore a backup<input type="file" id="res2" accept=".json,application/json"></label></div><p class="note" id="bn" role="status"></p>
-<p class="note">Palworld 1.1 breeding data. Ranks from <a href="https://palsphere.app/breeding/combi-rank">PalSphere</a>, special pairs from <a href="https://pindrop.gg/palworld/breeding">PinDrop</a>, elements from the <a href="https://palworld.wiki.gg/wiki/Palpedia">Palworld Wiki</a>. The Terraria crossover creatures aren't included. Parents must be one male and one female. Fan-made, not affiliated with Pocketpair.</p></div></footer>
+<p class="note">Palworld 1.1 breeding data. Ranks from <a href="https://palsphere.app/breeding/combi-rank">PalSphere</a>, special pairs from <a href="https://pindrop.gg/palworld/breeding">PinDrop</a>, elements from the <a href="https://palworld.wiki.gg/wiki/Palpedia">Palworld Wiki</a>. The Terraria crossover creatures aren't included. Parents must be one male and one female. Pal icons belong to Pocketpair and load from the wiki. Fan-made, not affiliated with Pocketpair.</p><button class="quiet" id="grab" hidden>Save all icons for offline</button></div></footer>
 <script>{
 /* DATA: [name, paldeck no, breeding rank (lower = rarer), elements] */
 const PALS=[
@@ -504,7 +507,16 @@ const art=p=>{if(p.a)return p.a;let s=[...p.n].reduce((h,c)=>Math.imul(h^c.charC
  if(e2=='Neutral')o+=`<path d="M${N(mx-9)} 78v-11h18v11z" fill="#c4452f"/><path d="M${N(mx-13)} 68l13 -10l13 10z" fill="#5b2c14"/><path d="M${N(mx-2)} 78v-7h5v7z" fill="#ffd23f"/>`;
  return p.a=`<svg class="pic" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${sk}"/><stop offset=".8" stop-color="${gl}"/></linearGradient></defs><path d="M0 0h120v90H0z" fill="url(#${id})"/>${o}</svg>`};
 /* a hidden <defs> copy is lost when a tile unmounts, so each painting becomes a self-contained image */
-const src={},img=p=>`<img class="pic" alt="" loading="lazy" src="${src[p.n]||=(/^data:image\/jpeg;base64,[\w+/=]+$/.test(pic[p.id]||'')?pic[p.id]:'data:image/svg+xml,'+encodeURIComponent(art(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')))}">`;
+/* PAL ICONS: linked from the Palworld Wiki, never stored in this repo. They stand on top of the
+   painting, so a missing, slow or blocked icon just leaves the painting. sw.js keeps a copy. */
+const ICONS='happy-little-eggs-icons-v1',face=p=>'https://palworld.wiki.gg/images/'+encodeURIComponent(p.n.replace(/ /g,'_'))+'_icon.png';
+const seen=new Set,bad=new Set;let plain=0;try{plain=+localStorage.hle_plain||0}catch{}
+/* the browser hides whether a cross-site reply was an error page, so a copy that won't draw gets thrown out */
+const toss=u=>window.caches?.open(ICONS).then(c=>c.delete(u,{ignoreVary:true})).catch(()=>{});
+document.addEventListener('load',e=>{const t=e.target;if(t.classList?.contains('face')){t.classList.add('ok');seen.add(t.src)}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t.classList?.contains('face')){bad.add(t.src);seen.delete(t.src);toss(t.src);t.remove()}},true);
+const front=p=>{const u=face(p);return plain||pic[p.id]||bad.has(u)?'':`<img class="face${seen.has(u)?' ok':''}" alt="" loading="lazy" decoding="async" src="${u}">`};
+const src={},img=p=>`<pal-pic class="pic"><img alt="" loading="lazy" src="${src[p.n]||=(/^data:image\/jpeg;base64,[\w+/=]+$/.test(pic[p.id]||'')?pic[p.id]:'data:image/svg+xml,'+encodeURIComponent(art(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')))}">${front(p)}</pal-pic>`;
 
 /* STATE */
 const S={a:'orserk',b:'azurmane',tab:0,q:'',el:'',mark:0,mine:0,f:'',so:'r',now:0,lim:60,open:{}};
@@ -556,7 +568,7 @@ $('luck').onclick=()=>pick(P[Math.random()*P.length|0].id,1);
 $('pics').onchange=async e=>{let ok=0,no=[];for(const f of e.target.files){const id=f.name.replace(/\.\w+$/,'').toLowerCase().trim().replace(/[\s_]+/g,'-');if(!ids[id]){no.push(f.name);continue}
   try{const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=200;c.height=150;const x=c.getContext('2d');x.fillStyle='#ffe38f';x.fillRect(0,0,200,150);const k=Math.min(200/b.width,150/b.height);x.drawImage(b,(200-b.width*k)/2,(150-b.height*k)/2,b.width*k,b.height*k);pic[id]=c.toDataURL('image/jpeg',.8);delete src[ids[id].n];ok++}catch{no.push(f.name)}}
  const kept=save('hle_pics',pic);e.target.value='';all();$('pn').textContent=`Hung ${count(ok,'picture')}.`+(no.length?` Couldn't match: ${no.slice(0,5).join(', ')}${no.length>5?' and '+(no.length-5)+' more':''}.`:'')+(kept?'':' This browser is out of room, so they\'ll last only until you close the page.')};
-$('unpics').onclick=()=>{for(const k in pic){delete pic[k];delete src[ids[k]?.n]}save('hle_pics',pic);all();$('pn').textContent='The paintings are back up.'};
+$('unpics').onclick=()=>{for(const k in pic){delete pic[k];delete src[ids[k]?.n]}save('hle_pics',pic);all();$('pn').textContent='Your pictures are down.'};
 /* the big landscape */
 {const pine=(x,y,k,c)=>`<path transform="translate(${x} ${y})scale(${k})" d="M0-130l28 44h-12l28 40h-14l26 46h-112l26-46h-14l28-40h-12z" fill="${c}"/>`;
 $('scene').innerHTML=`<circle cx="930" cy="95" r="120" fill="var(--sun)" opacity=".25"/><circle cx="930" cy="95" r="66" fill="var(--sun)"/><g fill="none" stroke="var(--sun)" stroke-linecap="round" opacity=".35"><path d="M-20 60q160-40 330 6" stroke-width="22"/><path d="M430 40q140 34 300-6" stroke-width="16"/><path d="M60 130q120-20 240 8" stroke-width="12"/></g>
@@ -568,6 +580,19 @@ $('scene').innerHTML=`<circle cx="930" cy="95" r="120" fill="var(--sun)" opacity
 const route=()=>{const id=location.hash.slice(1)||'orserk';if(ids[id]&&id!=S.a)pick(id)};addEventListener('hashchange',route);addEventListener('popstate',route);
 const start=d=>{for(const k in d||{})if(k in S&&typeof d[k]==typeof S[k])S[k]=d[k];if(!ids[S.a])S.a='orserk';$('q').value=S.q;$('el').value=S.el;$('f').value=S.f;$('so').value=S.so;press('mark',S.mark);press('mine',S.mine);const id=location.hash.slice(1);if(ids[id]&&id!=S.a)pick(id);else all()};
 start();
+$('plain').onclick=()=>{plain^=1;try{localStorage.hle_plain=plain}catch{}press('plain',plain);all()};press('plain',plain);
+addEventListener('online',()=>{if(bad.size){bad.clear();all()}});
+/* offline icons: one at a time, gently, skipping what's already saved */
+const saved=async()=>new Set((await(await caches.open(ICONS)).keys()).map(q=>q.url));
+if(window.caches&&'serviceWorker'in navigator)navigator.serviceWorker.ready.then(async()=>{const g=$('grab'),left=async()=>{const s=await saved();return P.filter(p=>!s.has(face(p)))};
+ const show=n=>{g.disabled=!n;g.textContent=n?'Save all icons for offline':'All icons are saved for offline'};
+ show((await left()).length);g.hidden=false;
+ g.onclick=async()=>{g.disabled=true;const l=await left(),c=await caches.open(ICONS);let i=0,miss=0,row=0,full=0;for(const p of l){g.textContent=`Saving icons, ${P.length-l.length+ ++i} of ${P.length}`;const u=face(p);
+   const ok=await new Promise(r=>{const m=new Image;m.onload=()=>r(1);m.onerror=()=>r(0);m.src=u});
+   if(ok){row=0;bad.delete(u);if(!await c.match(u,{ignoreVary:true})){await new Promise(r=>setTimeout(r,400));if(!await c.match(u,{ignoreVary:true})){full=1;break}}}else{miss++;await toss(u);if(++row>4)break}await new Promise(r=>setTimeout(r,120))}
+  if(full){g.disabled=false;g.textContent=`Out of storage room, ${P.length-(await left()).length} of ${P.length} saved`}else if(miss){g.disabled=false;g.textContent=row>4?'Couldn\'t reach the wiki. Tap to try again':`${miss} didn\'t save. Tap to try again`}else show((await left()).length)}});
+/* icons drawn before the service worker took over on the first visit were never saved, so ask for them once more */
+navigator.serviceWorker?.addEventListener('controllerchange',()=>setTimeout(async()=>{const s=await saved();for(const u of seen)if(!s.has(u))await fetch(u,{mode:'no-cors'}).catch(()=>{})},4000),{once:true});
 /* backups */
 $('bak').onclick=async()=>{const f=new File([JSON.stringify({app:'happy-little-eggs',mine:Object.keys(mine),pics:pic})],'happy-little-eggs-backup.json',{type:'application/json'});
  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}$('bn').textContent='Backup made, with '+count(Object.keys(mine).length,'heart')+' and '+count(Object.keys(pic).length,'picture')+'.'}catch(e){if(e.name!='AbortError')$('bn').textContent='That backup didn\'t save. Try again.'}};
